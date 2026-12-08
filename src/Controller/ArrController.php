@@ -2,7 +2,8 @@
 
 namespace CCR\Controller;
 
-use Appkernel\Report;
+use AppKernel\AppKernelDb;
+use AppKernel\Report;
 use CCR\DB;
 use CCR\Security\Attributes\MustBeLoggedIn;
 use CCR\Security\Attributes\MgrRequired;
@@ -336,7 +337,7 @@ class ArrController extends BaseController
             AppKernelController::formatNotificationSettingsFromClient($report_param);
 
 
-            $report=new Report(array(
+            $report = new Report(array(
                 'start_date'=>$start_date,
                 'end_date'=>$end_date,
                 'report_type'=>$report_type,
@@ -365,7 +366,7 @@ class ArrController extends BaseController
 
     private function getResourcesList()
     {
-        $ak_db = new \AppKernel\AppKernelDb();
+        $ak_db = new AppKernelDb();
         $allResources = $ak_db->getResources(date_format(date_sub(date_create(), new DateInterval('P90D')),'Y-m-d'),date_format(date_create(),'Y-m-d'));
         $returnData = array();
         foreach($allResources as $resource)
@@ -390,7 +391,7 @@ class ArrController extends BaseController
     private function getAppkernelsList()
     {
         try{
-            $ak_db = new \AppKernel\AppKernelDb();
+            $ak_db = new AppKernelDb();
             $start_ts=date_timestamp_get(date_sub(date_create(), new DateInterval('P90D')));
             $end_ts=date_timestamp_get(date_create());
 

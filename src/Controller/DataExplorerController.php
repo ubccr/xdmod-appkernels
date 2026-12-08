@@ -2,6 +2,7 @@
 
 namespace CCR\Controller;
 
+use AppKernel\AppKernelDb;
 use CCR\Security\Attributes\MustBeLoggedIn;
 use DataWarehouse\Access\DataExplorer;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -60,7 +61,7 @@ class DataExplorerController extends BaseController
     private function getTree(Request $request, $user): Response
     {
         try {
-            $ak_db = new \AppKernel\AppKernelDb();
+            $ak_db = new AppKernelDb();
 
             $node = $this->getStringParam('node');
 
