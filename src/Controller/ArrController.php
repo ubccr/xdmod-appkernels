@@ -250,9 +250,9 @@ class ArrController extends BaseController
     private function getTaskSchedule(Request $request)
     {
         $reponse = [
-            'success' => false;
-            'message' => "";
-            'response' => array();
+            'success' => false,
+            'message' => "",
+            'response' => array()
         ];
 
         try{
