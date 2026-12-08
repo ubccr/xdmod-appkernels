@@ -180,7 +180,7 @@ class ArrController extends BaseController
 
     #[MgrRequired]
     #[Route('/controllers/arr/send_report.php', methods: ["GET", "POST"])]
-    private function sendReport(Request $request, Security $security): Response
+    private function sendReportLegacy(Request $request, Security $security): Response
     {
         $user = $this->getXDUser();
 
@@ -198,7 +198,7 @@ class ArrController extends BaseController
                     'success' => true
                 ));
             case 'send_report':
-                return $this->_sendReport($request, $user);
+                return $this->sendReport($request, $user);
             default:
                 return $this->json(array(
                     'success' => false,
