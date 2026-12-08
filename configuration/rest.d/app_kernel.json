@@ -1,6 +1,0 @@
-{
-  "app_kernels": {
-    "prefix": "app_kernels",
-    "controller": "Rest\\Controllers\\AppKernelControllerProvider"
-  }
-}
