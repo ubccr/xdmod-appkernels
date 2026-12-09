@@ -18,6 +18,9 @@
             "DataWarehouse\\": "classes/DataWarehouse/",
             "AppKernel\\": "classes/AppKernel/",
             "CCR\\": "src/"
-        }
+        },
+        "classmap": [
+            "classes/AppKernel.php"
+        ]
     }
 }
