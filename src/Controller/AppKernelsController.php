@@ -1,7 +1,7 @@
 <?php
 namespace CCR\Controller;
 
-use CCR\AppKernel\AppKernelDb;
+use AppKernel\AppKernelDb;
 use AppKernel\PerformanceMap;
 use AppKernel\Report;
 use CCR\DB;
