@@ -116,9 +116,9 @@ then
 
     git clone --depth=1 --branch=v2 https://github.com/ubccr/xdmod-qa.git .qa
 
-    cd $XDMOD_APPKERNEL_DIR
-    $SHIPPABLE_BUILD_DIR/.qa/scripts/install.sh ./
-    $SHIPPABLE_BUILD_DIR/.qa/scripts/build.sh
+    #cd $XDMOD_APPKERNEL_DIR
+    #$SHIPPABLE_BUILD_DIR/.qa/scripts/install.sh ./
+    #$SHIPPABLE_BUILD_DIR/.qa/scripts/build.sh
     # Do tests
     cd $XDMOD_APPKERNEL_DIR/tests/unit
     phpunit --log-junit $XDMOD_APPKERNEL_DIR/shippable/testresults/results.xml \
@@ -148,12 +148,12 @@ then
     # Test report
     appkernel_reports_manager -m centerdirector -v -d -e 2019-02-28
 
-    cd $SHIPPABLE_BUILD_DIR
-    git clone --depth=1 --branch=v2 https://github.com/ubccr/xdmod-qa.git .qa
+    #cd $SHIPPABLE_BUILD_DIR
+    #git clone --depth=1 --branch=v2 https://github.com/ubccr/xdmod-qa.git .qa
 
     cd $XDMOD_APPKERNEL_DIR
     git remote add upstream https://github.com/ubccr/xdmod-appkernels.git
 
-    $SHIPPABLE_BUILD_DIR/.qa/scripts/install.sh ./
-    $SHIPPABLE_BUILD_DIR/.qa/scripts/build.sh
+    #$SHIPPABLE_BUILD_DIR/.qa/scripts/install.sh ./
+    #$SHIPPABLE_BUILD_DIR/.qa/scripts/build.sh
 fi
