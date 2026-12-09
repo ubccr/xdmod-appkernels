@@ -13,14 +13,9 @@
             "composer/installers": true
         }
     },
-    "autoload": {
-        "psr-4": {
-            "DataWarehouse\\": "classes/DataWarehouse/",
-            "AppKernel\\": "classes/AppKernel/",
-            "CCR\\": "src/"
-        },
-        "classmap": [
-            "classes/AppKernel.php"
-        ]
+    "psr-4": {
+        "DataWarehouse\\": "classes/DataWarehouse/",
+        "AppKernel\\": "classes/AppKernel/",
+        "CCR\\": "src/"
     }
 }

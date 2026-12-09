@@ -1,7 +1,5 @@
 <?php
 
-namespace AppKernel;
-
 use PDO;
 use Psr\Log\LoggerInterface;
 use xd_utilities;

@@ -1,13 +1,9 @@
 <?php
 namespace CCR\Controller;
 
-use AppKernel\AppKernelDb;
-use AppKernel\PerformanceMap;
 use AppKernel\Report;
 use CCR\DB;
 use CCR\Log;
-use CCR\Security\Attributes\CenterRelatedRequired;
-use CCR\Security\Attributes\MgrRequired;
 use CCR\Security\Helpers\Tokens;
 use DataWarehouse\Access\MetricExplorer;
 use DateTime;
@@ -164,7 +160,7 @@ class AppKernelsController extends BaseController
     public function getDetails(Request $request): Response
     {
         $results = array();
-        $db = new AppKernelDb();
+        $db = new \AppKernel\AppKernelDb();
 
         // Extract the parameters that were sent
 
@@ -318,7 +314,7 @@ class AppKernelsController extends BaseController
     public function getDatasets(Request $request, $returnRawData = false)
     {
         $results = array();
-        $db = new AppKernelDb();
+        $db = new \AppKernel\AppKernelDb();
 
         // Extract the parameters that were sent
 
@@ -676,7 +672,7 @@ class AppKernelsController extends BaseController
         $resource_id = $this->getIntParam($request, 'resource_id', true);
         $ak_def_id = $this->getIntParam($request, 'ak_def_id', true);
         // TODO: wire in the db.logger.
-        $db = new AppKernelDb($this->dbLogger);
+        $db = new \AppKernel\AppKernelDb($this->dbLogger);
         $results = $db->getControlRegions($resource_id, $ak_def_id);
 
         return $this->json(array(
@@ -698,12 +694,13 @@ class AppKernelsController extends BaseController
      *                              success: A boolean indicating if the call was successful.
      *                              message: A human-readable message about what occurred.
      */
-    #[MgrRequired]
     #[Route('/control_regions', methods: ["PUT"])]
     public function createOrUpdateControlRegions(Request $request, bool $update = true): Response
     {
+        $this->authorize($request, array(ROLE_ID_MANAGER));
+
         // Get an app kernel database connection.
-        $db = new AppKernelDb($this->dbLogger);
+        $db = new \AppKernel\AppKernelDb($this->dbLogger);
 
         // Load the application kernel definitions for the description
         $akList = $this->getAppKernelMapping($db);
@@ -758,12 +755,13 @@ class AppKernelsController extends BaseController
      *                              success: A boolean indicating if the call was successful.
      *                              message: A human-readable message about what occurred.
      */
-    #[MgrRequired]
     #[Route('/control_regions', methods: ['DELETE'])]
     public function deleteControlRegions(Request $request): Response
     {
+        $this->authorize($request, array(ROLE_ID_MANAGER));
+
         // Get an app kernel database connection.
-        $db = new AppKernelDb($this->dbLogger);
+        $db = new \AppKernel\AppKernelDb($this->dbLogger);
 
         // Load the application kernel definitions for the description
         $akList = $this->getAppKernelMapping($db);
@@ -859,8 +857,7 @@ class AppKernelsController extends BaseController
             $curent_tmp_settings = $this->getStringParam($request, 'curent_tmp_settings', true);
             $curent_tmp_settings = json_decode($curent_tmp_settings, true);
 
-            $user = $this->getXDUser();
-            $user_id = $user->getUserID();
+            $user_id = $this->getUserFromRequest($request)->getUserID();
 
             self::formatNotificationSettingsFromClient($curent_tmp_settings);
 
@@ -985,7 +982,7 @@ class AppKernelsController extends BaseController
 
 
             //PerformanceMap
-            $perfMap = new PerformanceMap(array(
+            $perfMap = new \AppKernel\PerformanceMap(array(
                 'start_date' => $start_date,
                 'end_date' => $end_date,
                 'resource' => $resources,
@@ -1115,7 +1112,7 @@ class AppKernelsController extends BaseController
     {
         $response = array();
         try {
-            $ak_db = new AppKernelDb();
+            $ak_db = new \AppKernel\AppKernelDb();
 
             $user = $this->getUserFromRequest($request);
 
@@ -1162,7 +1159,7 @@ class AppKernelsController extends BaseController
     {
         $response = array();
         try {
-            $ak_db = new AppKernelDb();
+            $ak_db = new \AppKernel\AppKernelDb();
             $start_ts = date_timestamp_get(date_sub(date_create(), date_interval_create_from_date_string("90 days")));
 
             $all_app_kernels = $ak_db->getUniqueAppKernels();
@@ -1343,7 +1340,7 @@ class AppKernelsController extends BaseController
      * @return array                      An associative array of app kernel
      *                                    IDs to app kernels.
      */
-    private function getAppKernelMapping(AppKernelDb $db)
+    private function getAppKernelMapping(\AppKernel\AppKernelDb $db)
     {
         $appKernelDefs = $db->loadAppKernelDefinitions();
         $akList = array();
@@ -1360,7 +1357,7 @@ class AppKernelsController extends BaseController
      * @return array                      An associative array of resource
      *                                    IDs to resources.
      */
-    private function getResourceMapping(AppKernelDb $db)
+    private function getResourceMapping(\AppKernel\AppKernelDb $db)
     {
         $resourceDefs = $db->loadResources();
         $resourceList = array();
@@ -1370,7 +1367,7 @@ class AppKernelsController extends BaseController
         return $resourceList;
     }
 
-    public function getAppKernelSuccessRate(Request $req, Application $app)
+    public function getAppKernelSuccessRate(Request $req)
     {
         $response = null;
 
@@ -1674,11 +1671,10 @@ or "Show Details of Successful Tasks" options to see details on tasks';
      * @throws Exception if there is a problem instantiating \DateTime objects.
      * @throws Exception if the user making the request is not a Center [Director|Staff]
      */
-    #[CenterRelatedRequired]
     #[Route('/performance_map/raw', methods: ["GET"])]
     public function getRawPerformanceMap(Request $request): Response
     {
-        $user = $this->getXDUser();
+        $user = $this->authorize($request);
 
         // We need to ensure that only Center Director / Center Staff users are authorized to
         // utilize this endpoint. Note, we do not utilize the `requirements` parameter of the above
@@ -1717,7 +1713,7 @@ or "Show Details of Successful Tasks" options to see details on tasks';
 
         $data = array();
         try {
-            $perfMap = new PerformanceMap(array(
+            $perfMap = new \AppKernel\PerformanceMap(array(
                 'start_date' => $startDate,
                 'end_date' => $endDate,
                 'resource' => $resource,

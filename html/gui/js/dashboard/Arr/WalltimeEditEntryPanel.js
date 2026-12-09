@@ -23,7 +23,7 @@ XDMoD.Arr.WalltimeEditEntryPanel = Ext.extend(Ext.FormPanel, {
 
         XDMoD.Arr.WalltimeEditEntryPanel.superclass.initComponent.apply(this, arguments);
 
-        this.form.url = '/akrr/walltime';
+        this.form.url = XDMoD.REST.url + '/akrr/walltime';
         this.form.method = 'PUT';
     },
 
@@ -221,7 +221,7 @@ XDMoD.Arr.WalltimeEditEntryPanel = Ext.extend(Ext.FormPanel, {
             idProperty: 'id',
             proxy: new Ext.data.HttpProxy({
                 method: 'GET',
-                url: '/akrr/kernels',
+                url: XDMoD.REST.url + '/akrr/kernels',
                 baseParams: {
                     disabled: true
                 }
@@ -253,7 +253,7 @@ XDMoD.Arr.WalltimeEditEntryPanel = Ext.extend(Ext.FormPanel, {
             idProperty: 'id',
             proxy: new Ext.data.HttpProxy({
                 method: 'GET',
-                url: '/akrr/resources'
+                url: XDMoD.REST.url + '/akrr/resources'
             }),
             fields: [
                 {name: 'id', type: 'int'},

@@ -97,9 +97,8 @@ XDMoD.Arr.WalltimePanel = Ext.extend(Ext.FormPanel, {
 
             } else {
                 var id = this.selected.get('id') || this.selected.id;
-                var url = '/akrr/walltime/' + id;
                 Ext.Ajax.request({
-                    url: url,
+                    url: XDMoD.REST.url + '/akrr/walltime/' + id,
                     method: 'DELETE',
                     success: function () {
                         Ext.Msg.alert('Success', 'Entry successfully removed!');
@@ -206,7 +205,7 @@ XDMoD.Arr.WalltimePanel = Ext.extend(Ext.FormPanel, {
             root: 'data',
             proxy: new Ext.data.HttpProxy({
                 method: 'GET',
-                url: '/akrr/walltime',
+                url: XDMoD.REST.url + '/akrr/walltime',
                 baseParams: {
                     disabled: false
                 }

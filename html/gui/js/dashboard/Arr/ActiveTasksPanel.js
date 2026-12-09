@@ -68,10 +68,9 @@ XDMoD.Arr.ActiveTasksPanel = Ext.extend(Ext.Panel, {
                     case Ext.MessageBox.buttonText.yes.toLowerCase():
 
                         var task = self.selected.get('task_id');
-                        var url = '/akrr/tasks/active/' + task;
 
                         Ext.Ajax.request({
-                            url: url,
+                            url: XDMoD.REST.url + '/akrr/tasks/active/' + task,
                             method: 'DELETE',
                             success: function (response) {
                                 if (response && response.responseText) {
@@ -183,7 +182,7 @@ XDMoD.Arr.ActiveTasksPanel = Ext.extend(Ext.Panel, {
             restful: true,
             proxy: new Ext.data.HttpProxy({
                 method: 'GET',
-                url: '/akrr/tasks/active'
+                url: XDMoD.REST.url + '/akrr/tasks/active'
             }),
             fields: [
                 { name: 'status_update_time', type: 'string' },
