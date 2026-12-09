@@ -13,7 +13,6 @@ class UIController extends BaseController
     public function index(Request $request): Response
     {
         $this->authorize($request);
-
         $operation = $this->getStringParam($request, 'operation', true);
 
         switch ($operation) {
@@ -32,7 +31,6 @@ class UIController extends BaseController
         $logged_in_user = $this->authorize($request);
 
         $scale = $this->getIntParam('scale', 1);
-
         $person_id = $logged_in_user->getPersonID();
 
         $data_only = $this->getBoolParam('data_only');
@@ -53,21 +51,19 @@ class UIController extends BaseController
             $ret = array();
             foreach ($kernels as $kernel)
             {
-                $ret[] = array('text' => $kernel['name'],//.' ('."app_kernel_".$kernel['name'].')',
+                $ret[] = array('text' => $kernel['name'],
                     'id' => "app_kernel_".$kernel['name'], 'kernel_name' => $kernel['name'],  "iconCls" => 'kernel', 'filter' => false);
             }
 
             return $this->json($ret);
-        }
-        else if(isset($node) && substr($node,0,11) == 'app_kernel_')
-        {
-            $app_kernel_name =  substr($node,11);
+        } elseif (isset($node) && substr($node,0,11) == 'app_kernel_') {
+            $app_kernel_name = substr($node,11);
             $query = "select distinct resource_id, resource, nickname from mod_warehouse.resources order by nickname";
             $resources = DataWarehouse::connect()->query($query);
             $ret = array();
             foreach ($resources as $resource)
             {
-                $ret[] = array('text' => $resource['resource'],//.' ('.'app_kernelresource_'.$resource['resource_id'].'_'.$app_kernel_name.')',
+                $ret[] = array('text' => $resource['resource'],
                     'id' => 'app_kernelresource_'.$resource['resource_id'].'_'.$app_kernel_name,
                     'resource_id' => $resource['resource_id'],
                     'kernel_name' => $app_kernel_name,
@@ -76,13 +72,11 @@ class UIController extends BaseController
             }
 
             return $this->json($ret);
-        }
-        else if(isset($node) && substr($node,0,19) == 'app_kernelresource_')
-        {
+        } elseif (isset($node) && substr($node,0,19) == 'app_kernelresource_') {
             $resource_id_and_kernel_name =  substr($node,19);
 
             $regex_resource_id_and_kernel_name = '/(?P<resource_id>[0-9]+)\_(?P<kernel_name>[a-zA-z0-9_-]+)/';
-            if(preg_match($regex_resource_id_and_kernel_name,$resource_id_and_kernel_name,$matches) > 0)
+            if (preg_match($regex_resource_id_and_kernel_name, $resource_id_and_kernel_name, $matches) > 0)
             {
                 $resource_id = intval($matches['resource_id']);
                 $kernel_name = $matches['kernel_name'];
@@ -100,7 +94,7 @@ class UIController extends BaseController
                 $ret = array();
                 foreach ($metrics as $metric)
                 {
-                    $ret[] = array('text' => $metric['name'],//.' ('.'app_kernelmetric_'.$metric['metric_id'].'_'.$resource_id.'_'.$kernel_name.')',
+                    $ret[] = array('text' => $metric['name'],
                         'id' => 'app_kernelmetric_'.$metric['metric_id'].'_'.$resource_id.'_'.$kernel_name,
                         'metric_id' => $metric['metric_id'],
                         'resource_id' => $resource_id,
@@ -110,13 +104,11 @@ class UIController extends BaseController
 
                 return $this->json($ret);
             }
-        }
-        else if(isset($node) && substr($node,0,17) == 'app_kernelmetric_')
-        {
-            $metric_id_resource_id_and_kernel_name =  substr($node,17);
+        } elseif(isset($node) && substr($node,0,17) == 'app_kernelmetric_') {
+            $metric_id_resource_id_and_kernel_name =  substr($node, 17);
 
             $regex_metric_id_resource_id_and_kernel_name = '/(?P<metric_id>[0-9]+)\_(?P<resource_id>[0-9]+)\_(?P<kernel_name>[a-zA-z0-9_-]+)/';
-            if(preg_match($regex_metric_id_resource_id_and_kernel_name,$metric_id_resource_id_and_kernel_name,$matches) > 0)
+            if (preg_match($regex_metric_id_resource_id_and_kernel_name, $metric_id_resource_id_and_kernel_name, $matches) > 0)
             {
                 $metric_id = intval($matches['metric_id']);
                 $resource_id = intval($matches['resource_id']);
@@ -129,7 +121,7 @@ class UIController extends BaseController
                 {
 
                     $regex_reporter_name = '/\S*\.(?P<cores>[0-9]+)/';
-                    if(preg_match($regex_reporter_name,$reporter['reporter_name'],$matches) > 0)
+                    if(preg_match($regex_reporter_name,$reporter['reporter_name'], $matches) > 0)
                     {
                         $ret[] = array('text' => $matches['cores'].' '.$reporter['processor_unit'].(intval($matches['cores'])>1?'s':''),
                             'id' => 'app_kernelmetricreporter_'.$metric_id.'_'.$resource_id.'_'.$kernel_name.'_'.$reporter['reporter_name'],
@@ -144,9 +136,7 @@ class UIController extends BaseController
                 return $this->json($ret);
 
             }
-        }
-        else  if(isset($kernel_id) && isset($metric_id) && isset($resource_id) && isset($kernel_name) && isset($date_range))
-        {
+        } elseif (isset($kernel_id) && isset($metric_id) && isset($resource_id) && isset($kernel_name)) {
             $config = DataWarehouse::connect()->query("select * from moddb.ChartConfigs where description = 'App Kernel'");
 
             $widthParam = $this->getStringParam('width');
@@ -158,21 +148,15 @@ class UIController extends BaseController
             $c = \DataWarehouse\Visualization::getAppKernelChart($width, $height, $config[0]['left'], $config[0]['top'], $config[0]['right'],$config[0]['bottom'],
                 $kernel_name, $resource_id, $metric_id, $date_range_id, $kernel_id, $scale, $show_title);
 
-            if($data_only)
-            {
+            if ($data_only) {
                 $format = $this->getStringParam('format', 'csv');
 
                 DataExporter::exportHeader($format, str_replace(' ','_',$c['title']).$c['start_date'].'to'.$c['end_date']);
-
                 DataExporter::export($format, $c['title'], 'From: '.$c['start_date'].' To: '.$c['end_date'],  $c['chart_data'], $c['chart_png']);
-            }
-            else
-            {
+            } else {
                 return $this->json(array('totalCount' => 1, 'app_kernel_charts' => array($c)));
             }
-        }
-        else if(isset($metric_id) && isset($resource_id) && isset($kernel_name) && isset($date_range))
-        {
+        } elseif (isset($metric_id) && isset($resource_id) && isset($kernel_name)) {
 
             $config = DataWarehouse::connect()->query("select * from moddb.ChartConfigs where description = 'App Kernel'");
 
@@ -185,21 +169,14 @@ class UIController extends BaseController
             $c = \DataWarehouse\Visualization::getAppKernelChart($width, $height, $config[0]['left'], $config[0]['top'], $config[0]['right'],$config[0]['bottom'],
                 $kernel_name, $resource_id, $metric_id, $date_range_id, -1, $scale, $show_title);
 
-            if($data_only)
-            {
+            if ($data_only) {
                 $format = $this->getStringParam('format', 'csv');
-
                 DataExporter::exportHeader($format, str_replace(' ','_',$c['title']).$c['start_date'].'to'.$c['end_date']);
-
                 DataExporter::export($format, $c['title'], 'From: '.$c['start_date'].' To: '.$c['end_date'], $c['chart_data'], $c['chart_png']);
-            }
-            else
-            {
+            } else {
                 return $this->json(array('totalCount' => 1, 'app_kernel_charts' => array($c)));
             }
-        }
-        else if(isset($resource_id) && isset($kernel_name) && isset($date_range))
-        {
+        } elseif (isset($resource_id) && isset($kernel_name)) {
             $config = DataWarehouse::connect()->query("select * from moddb.ChartConfigs where description = 'App Kernel'");
 
             $width = $widthParam ?? $config[0]['width'];
@@ -214,7 +191,6 @@ class UIController extends BaseController
 						  and exists  (select count(*) as c from mod_warehouse.app_kernel_data where kernel_id = ak.kernel_id and metric_id = m.metric_id and resource_id = :resource_id having c > 0)
 						  ";
 
-
             $metrics = DataWarehouse::connect()->query($query, array('kernel_name' => $kernel_name, 'resource_id' => $resource_id));
             $ret = array();
             foreach ($metrics as $metric)
@@ -225,11 +201,8 @@ class UIController extends BaseController
                 $ret[] = $c;
             }
 
-
             return $this->json(array('totalCount' => 1, 'app_kernel_charts' => $ret));
-        }
-        else if(isset($kernel_name) && isset($date_range))
-        {
+        } elseif (isset($kernel_name)) {
             $config = DataWarehouse::connect()->query("select * from moddb.ChartConfigs where description = 'App Kernel'");
 
             $width = $widthParam ?? $config[0]['width'];
@@ -241,7 +214,6 @@ class UIController extends BaseController
 
             foreach($resources as $resource)
             {
-
                 $query = "select distinct m.metric_id
 						  from mod_warehouse.metrics m, mod_warehouse.app_kernel_metrics akm, mod_warehouse.app_kernel ak
 							where m.metric_id = akm.metric_id
@@ -255,8 +227,20 @@ class UIController extends BaseController
 
                 foreach ($metrics as $metric)
                 {
-                    $c = \DataWarehouse\Visualization::getAppKernelChart($width, $height, $config[0]['left'], $config[0]['top'], $config[0]['right'],$config[0]['bottom'],
-                        $kernel_name, $resource['resource_id'], $metric['metric_id'], $date_range_id, -1, $scale,$show_title );
+                    $c = \DataWarehouse\Visualization::getAppKernelChart(
+                        $width,
+                        $height,
+                        $config[0]['left'],
+                        $config[0]['top'],
+                        $config[0]['right'],
+                        $config[0]['bottom'],
+                        $kernel_name, $resource['resource_id'],
+                        $metric['metric_id'],
+                        $date_range_id,
+                        -1,
+                        $scale,
+                        $show_title
+                    );
                     $ret[] = $c;
                 }
             }
